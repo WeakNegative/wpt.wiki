@@ -19,7 +19,7 @@
   </tbody>
 </table>
 
-Berikut ''[[pemetaan (mapping)|https://github.com/chetabahana/skema/wiki]]'' angka '''''[[Tigapuluh Enam (36)|https://github.com/chetabahana/chetabahana.github.io/search?q=%22tigapuluh+enam+%2836%29%22&type=Wikis]]''''' kedalam [[Diagram#piramida|piramida data]] dari ''[[diagram|https://chetabahana.github.io/#chetabahana-skema?pad=1]]'' berupa [[konsep|https://github.com/MarketLeader/marketleader.github.io/wiki/Diagram-Alir]], detil ''[[bagan]]'' dan ''[[Diagram#modul|modul²]]'' yang dipakai sebagai dasar [[Programming#implementasi|pemrograman]].
+Berikut ''[[pemetaan (mapping)|https://github.com/chetabahana/skema/wiki]]'' angka '''''[[Seratus Empatbelas (114)|https://github.com/chetabahana/chetabahana.github.io/search?q=%22tigapuluh+enam+%28114%29%22&type=Wikis]]''''' kedalam [[Diagram#piramida|piramida data]] dari ''[[diagram|https://chetabahana.github.io/#chetabahana-skema?pad=1]]'' berupa [[konsep|https://github.com/MarketLeader/marketleader.github.io/wiki/Diagram-Alir]], detil ''[[bagan]]'' dan ''[[Diagram#modul|modul²]]'' yang dipakai sebagai dasar [[Programming#implementasi|pemrograman]].
 
 __TOC__
 
@@ -61,6 +61,13 @@ __TOC__
 ```
 id: 114
 
+---+-----+-----
+ 1 | 1   | 3
+---+-----+-----
+ 2 | 4   | 5
+---+-----+-----
+ 3 | 6   | 6
+---+-----+-----
 
 ```
 
