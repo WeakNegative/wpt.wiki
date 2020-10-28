@@ -17,5 +17,5 @@ You are on the **[[wiki|#]]** of our **repo**
 * [Google Trends API](https://github.com/MarketLeader/Google-Trends-API/wiki)
 * [Basis Implementasi](https://github.com/MarketLeader/Toko-Chetabahana/wiki)
 
-### [[Daftar Isi|https://github.com/chetabahana/chetabahana.github.io/wiki/Home#Polarisasi]] ![Chetabahana Project](https://avatars1.githubusercontent.com/u/36441664?f=1&v=3&s=20)
+### [[Daftar Isi|Home#Polarisasi]] ![Chetabahana Project](https://avatars1.githubusercontent.com/u/36441664?f=1&v=3&s=20)
 * [[Beranda|Home]]
