@@ -914,12 +914,12 @@
     "grammar"
   ],
   "key2": [
-    "screen",
-    "scrapy",
-    "wpt",
     "ohmyzsh",
-    "rufus",
-    "grub"
+    "grub",
+    "scrapy",
+    "screen",
+    "wpt",
+    "rufus"
   ]
 }
 ,
