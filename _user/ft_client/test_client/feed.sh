@@ -9,11 +9,12 @@ SCORE=100
 FEE=0.003322
 TIMEFRAMES='1m 15m'
 STRATEGY=/home/runner/user_data/strategies/fibbo.json
-HYPEROPT_MATRIX=user_data/config_examples/matrix.json
+HYPEROPT_PARAM=user_data/strategies/hyperopt_params.json
 EDGEFILE=user_data/config_examples/config_edge.example.json
 CONFIG=user_data/config_examples/config_exchange.example.json
 PAIRFILE=user_data/config_examples/config_pairlist.example.json
 HYPERPY=/home/runner/venv/lib/python3.11/site-packages/freqtrade/optimize/hyperopt_tools.py
+DEFAULT_BRANCH=$(curl -s -H "Authorization: token $GH_TOKEN" https://api.github.com/repos/$REMOTE_REPO | jq -r .default_branch)
 
 # Define the backtesting duration (in days)
 BACKTESTING_DURATION=2  # Adjust as per your strategy
@@ -55,27 +56,33 @@ hyperopt() {
     timerange="$start_date-$end_date"
 
     spaces=$(echo "$pipeline" | jq -r '.spaces | join(" ")')  # Space-separated
+    params=$(jq -r --arg key "$spaces" '.. | objects | select(has("span")) | .span[$key] | keys' "$HYPEROPT_PARAM")
     all_losses=($(jq -r --arg loss "$hyperopt_loss" '[.built_in[], .custom_built[]] | map(select(. != $loss)) | [$loss] + . | .[]' $HYPERFILE))
 
     for losses in "${all_losses[@]}"; do
       hyperopt_loss=$(echo "$pipeline" | jq -r '.hyperopt_loss')
     done
 
-    # Read json and get default branch
-    MATRIX_JSON=$(jq -c . $HYPEROPT_MATRIX)
-    DEFAULT_BRANCH=$(curl -s -H "Authorization: token $GH_TOKEN" \
-      https://api.github.com/repos/$REMOTE_REPO | jq -r .default_branch)
-
     # Trigger the workflow_dispatch
     curl -s -X POST \
       -H "Authorization: token $GH_TOKEN" \
       -H "Accept: application/vnd.github.v3+json" \
       -d "$(jq -n \
+        --arg space "$spaces" \
+        --arg params "$params" \
+        --arg loss "$hyperopt_loss" \
         --arg ref "$DEFAULT_BRANCH" \
-        --arg matrix_json "$MATRIX_JSON" \
-        '{ref: $ref, inputs: {matrix_json: $matrix_json}}')" \
+        '{ref: $ref, inputs: {
+          matrix_json: (
+            {
+              loss: $loss,
+              space: $space,
+              params: $params
+            } | @json
+          )
+        }}')" \
       https://api.github.com/repos/$REMOTE_REPO/actions/workflows/matrix.yml/dispatches
-  
+ 
     echo -e "\n$hr\nID: $id 👉 Running $hyperopt_loss\nSpaces: $spaces | Days: $days | Epochs: $epochs\n$hr"
     freqtrade hyperopt --fee=$FEE --timerange ${start_date}-${end_date} --epochs ${epochs} -j 4 \
       --spaces ${spaces} --ignore-missing-spaces --hyperopt-loss ${hyperopt_loss} \
@@ -173,7 +180,7 @@ calculate_score() {
 if [[ "$1" == "listing" ]]; then
 
   echo -e "\n$hr\nLIST EXCHANGES\n$hr"
-  freqtrade list-exchanges -- help
+  freqtrade list-exchanges --help
   freqtrade list-exchanges
 
   #freqtrade show-trades
@@ -183,7 +190,7 @@ if [[ "$1" == "listing" ]]; then
 
   echo -e "\n$hr\nTEST PAIRLIST\n$hr"
   freqtrade test-pairlist --help
-  freqtrade test-pairlist --one-column --print-json
+  #freqtrade test-pairlist --one-column --print-json
 
   echo -e "\n$hr\nSTRATEGIES\n$hr"
   freqtrade list-strategies --help
@@ -198,11 +205,11 @@ else
 
   echo -e "\n$hr\nTEST DOWNLOAD\n$hr"
   freqtrade download-data --help
-  freqtrade download-data --timeframes $TIMEFRAMES --timerange="$TD"
+  #freqtrade download-data --timeframes $TIMEFRAMES --timerange="$TD" --verbose
 
   echo -e "\n$hr\nLIST DATA\n$hr"
   freqtrade list-data --help
-  freqtrade list-data
+  #freqtrade list-data
 
   #echo -e "\n$hr\nSHOW EDGE\n$hr"
   #freqtrade edge --help
@@ -213,7 +220,7 @@ else
   freqtrade backtesting --help
   cat $STRATEGY > /tmp/store.json
   rm -rf /home/runner/user_data/backtest_results/*
-  freqtrade backtesting --fee=$FEE --timerange="$TB" --enable-protections
+  #freqtrade backtesting --fee=$FEE --timerange="$TB" --enable-protections
 
   # Scoring breakdown:
   # Winrate: 25 pts
@@ -221,13 +228,14 @@ else
   # Total profit: 25 pts
   # Drawdown ratio: 20 pts
   # Trade count bonus (capped): 5 pts
-  calculate_score
-  OLD_SCORE=$SCORE
-  echo "SCORE: $OLD_SCORE"
+  #calculate_score
+  #OLD_SCORE=$SCORE
+  #echo "SCORE: $OLD_SCORE"
 
   echo -e "\n$hr\nRUN HYPEROPT\n$hr"
   #Ref: https://www.freqtrade.io/en/stable/hyperopt
-  freqtrade hyperopt --help && freqtrade list-hyperoptloss && hyperopt $ID
+  freqtrade hyperopt --help
+  #freqtrade list-hyperoptloss && hyperopt $ID
 
   #echo -e "\n$hr\nANALYSIS\n$hr"
   #freqtrade backtesting-analysis --help
@@ -236,8 +244,8 @@ else
   #freqtrade backtesting-analysis --timerange="$TB" --indicator-list all
   jq --slurpfile new_pairlists $PAIRFILE '.pairlists = $new_pairlists[0].pairlists' $CONFIG > config.json
   
-  #echo -e "\n$hr\nAI MODELS\n$hr"
-  #freqtrade list-freqaimodels --help
+  echo -e "\n$hr\nAI MODELS\n$hr"
+  freqtrade list-freqaimodels --help
   #freqtrade list-freqaimodels
 
 #else
