@@ -8,12 +8,13 @@ hr='----------------------------------------------------------------------------
 SCORE=100
 FEE=0.003322
 TIMEFRAMES='1m 15m'
-STRATEGY=/home/runner/user_data/strategies/fibbo.json
+STRATEGY=user_data/strategies/fibbo.json
 HYPEROPT_PARAM=user_data/strategies/hyperopt_params.json
 EDGEFILE=user_data/config_examples/config_edge.example.json
 CONFIG=user_data/config_examples/config_exchange.example.json
 PAIRFILE=user_data/config_examples/config_pairlist.example.json
-HYPERPY=/home/runner/venv/lib/python3.11/site-packages/freqtrade/optimize/hyperopt_tools.py
+HYPERPY=venv/lib/python3.11/site-packages/freqtrade/optimize/hyperopt_tools.py
+HYPERFILE=user_data/config_examples/config_hyperopt.example.json
 DEFAULT_BRANCH=$(curl -s -H "Authorization: token $GH_TOKEN" https://api.github.com/repos/$REMOTE_REPO | jq -r .default_branch)
 
 # Define the backtesting duration (in days)
@@ -40,12 +41,12 @@ echo "Download Timerange: $TD"
 echo "Backtesting Timerange: $TB"
 
 echo -e "\n$hr\nTEST ENVIRONMENT\n$hr"
+cat $CONFIG > user_data/config.json
 printenv
 
 hyperopt() {
 
   # Load JSON and filter by given ID
-  HYPERFILE=user_data/config_examples/config_hyperopt.example.json
   jq -c --argjson ids "[$(echo "$*" | sed 's/ /,/g')]" '.pipelines[] | select(.id as $id | $ids | index($id))' $HYPERFILE | while read -r pipeline; do
     id=$(echo "$pipeline" | jq -r '.id')
     days=$(echo "$pipeline" | jq -r '.days')
@@ -192,16 +193,16 @@ if [[ "$1" == "listing" ]]; then
   freqtrade test-pairlist --help
   #freqtrade test-pairlist --one-column --print-json
 
-  echo -e "\n$hr\nSTRATEGIES\n$hr"
-  freqtrade list-strategies --help
-  freqtrade list-strategies
-  #freqtrade strategy-updater
-
 else
 #elif [[ "${RERUN_RUNNER}" != "true" ]]; then
 
   echo -e "\n$hr\nTEST CCXT\n$hr"
   python user_data/ft_client/test_client/test_client.py
+
+  echo -e "\n$hr\nSTRATEGIES\n$hr"
+  freqtrade list-strategies --help
+  freqtrade list-strategies
+  #freqtrade strategy-updater
 
   echo -e "\n$hr\nTEST DOWNLOAD\n$hr"
   freqtrade download-data --help
@@ -209,7 +210,7 @@ else
 
   echo -e "\n$hr\nLIST DATA\n$hr"
   freqtrade list-data --help
-  #freqtrade list-data
+  freqtrade list-data -c $CONFIG
 
   #echo -e "\n$hr\nSHOW EDGE\n$hr"
   #freqtrade edge --help
@@ -220,7 +221,7 @@ else
   freqtrade backtesting --help
   cat $STRATEGY > /tmp/store.json
   rm -rf /home/runner/user_data/backtest_results/*
-  #freqtrade backtesting --fee=$FEE --timerange="$TB" --enable-protections
+  #freqtrade backtesting -c $CONFIG --fee=$FEE --timerange="$TB" --enable-protections
 
   # Scoring breakdown:
   # Winrate: 25 pts
